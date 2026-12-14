@@ -6,6 +6,7 @@ import pl.krutikov.scoreboard.exception.ScoreboardException;
 
 import pl.krutikov.scoreboard.domain.model.MatchId;
 import pl.krutikov.scoreboard.domain.model.Score;
+import pl.krutikov.scoreboard.domain.model.Team;
 import pl.krutikov.scoreboard.domain.repository.ActiveMatchRepository;
 
 import java.util.List;
@@ -44,6 +45,13 @@ public final class SimpleActiveMatchRepository implements ActiveMatchRepository 
     @Override
     public Optional<ActiveMatch> remove(MatchId id) {
         return Optional.ofNullable(matches.remove(id));
+    }
+
+    @Override
+    public Optional<ActiveMatch> findByTeam(Team team) {
+        return matches.values().stream()
+                .filter(match -> match.hasTeam(team))
+                .findFirst();
     }
 
     @Override

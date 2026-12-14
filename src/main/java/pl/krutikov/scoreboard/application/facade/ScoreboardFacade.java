@@ -6,7 +6,9 @@ import pl.krutikov.scoreboard.api.command.FinishMatchCommand;
 import pl.krutikov.scoreboard.api.command.StartMatchCommand;
 import pl.krutikov.scoreboard.api.command.UpdateScoreCommand;
 import pl.krutikov.scoreboard.api.model.MatchView;
+import pl.krutikov.scoreboard.api.model.TeamGoalsView;
 import pl.krutikov.scoreboard.api.query.GetHistoryQuery;
+import pl.krutikov.scoreboard.api.query.GetTeamGoalsQuery;
 import pl.krutikov.scoreboard.application.service.ScoreboardCommandService;
 import pl.krutikov.scoreboard.application.service.ScoreboardQueryService;
 
@@ -36,6 +38,11 @@ public final class ScoreboardFacade implements Scoreboard {
     @Override
     public List<MatchView> getSummary() {
         return queryService.getSummary();
+    }
+
+    @Override
+    public TeamGoalsView getTeamGoals(GetTeamGoalsQuery query) {
+        return queryService.getTeamGoals(query);
     }
 
     @Override

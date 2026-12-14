@@ -37,11 +37,22 @@ public final class ActiveMatch {
         return this;
     }
 
+    public int goalsFor(@NonNull Team team) {
+        if (homeTeam.equals(team)) {
+            return score.home();
+        }
+        if (awayTeam.equals(team)) {
+            return score.away();
+        }
+        throw new ScoreboardException(ErrorCodes.TEAM_NOT_IN_MATCH, team.name());
+    }
+
+    public boolean hasTeam(@NonNull Team team) {
+        return homeTeam.equals(team) || awayTeam.equals(team);
+    }
+
     public boolean conflicts(@NonNull ActiveMatch other) {
-        return this.homeTeam.equals(other.homeTeam)
-                || this.homeTeam.equals(other.awayTeam)
-                || this.awayTeam.equals(other.homeTeam)
-                || this.awayTeam.equals(other.awayTeam);
+        return hasTeam(other.homeTeam) || hasTeam(other.awayTeam);
     }
 
     public ActiveMatch copy() {

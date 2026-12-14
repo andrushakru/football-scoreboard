@@ -5,6 +5,7 @@ import pl.krutikov.scoreboard.api.command.FinishMatchCommand;
 import pl.krutikov.scoreboard.api.command.StartMatchCommand;
 import pl.krutikov.scoreboard.api.command.UpdateScoreCommand;
 import pl.krutikov.scoreboard.api.query.GetHistoryQuery;
+import pl.krutikov.scoreboard.api.query.GetTeamGoalsQuery;
 import pl.krutikov.scoreboard.exception.ErrorCodes;
 import pl.krutikov.scoreboard.exception.ScoreboardException;
 
@@ -208,6 +209,40 @@ class ScoreboardTest {
 
         // Then
         assertEquals(ErrorCodes.MATCH_NOT_FOUND, exception.getCode());
+    }
+
+    @Test
+    void getTeamGoals_returnsGoalsForHomeAndAwayTeams() {
+        // Given
+        final var scoreboard = Scoreboards.create();
+        final var match = scoreboard.startMatch(start("Mexico", "Canada"));
+        scoreboard.updateScore(update(match.matchId(), 3, 2));
+
+        // When
+        final var mexico = scoreboard.getTeamGoals(new GetTeamGoalsQuery("Mexico"));
+        final var canada = scoreboard.getTeamGoals(new GetTeamGoalsQuery("Canada"));
+
+        // Then
+        assertAll(
+                () -> assertEquals(3, mexico.goals()),
+                () -> assertEquals(2, canada.goals())
+        );
+    }
+
+    @Test
+    void getTeamGoals_rejectsTeamWithoutActiveMatch() {
+        // Given
+        final var scoreboard = Scoreboards.create();
+        scoreboard.startMatch(start("Mexico", "Canada"));
+
+        // When
+        final var exception = assertThrows(
+                ScoreboardException.class,
+                () -> scoreboard.getTeamGoals(new GetTeamGoalsQuery("Brazil"))
+        );
+
+        // Then
+        assertEquals(ErrorCodes.TEAM_NOT_PLAYING, exception.getCode());
     }
 
     @Test
