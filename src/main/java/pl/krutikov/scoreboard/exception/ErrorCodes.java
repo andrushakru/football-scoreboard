@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum ErrorCodes {
 
+    INVALID_REQUEST("%s"),
     MATCH_NOT_FOUND("Match not found: %s"),
     MATCH_ALREADY_EXISTS("Match id already registered: %s"),
     TEAM_ALREADY_PLAYING("At least one team already has an active match: %s, %s"),

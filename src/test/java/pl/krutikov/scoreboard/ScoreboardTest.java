@@ -20,6 +20,40 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ScoreboardTest {
 
     @Test
+    void update_rejectsMissingScoresWithoutChangingMatch() {
+        final var scoreboard = Scoreboards.create();
+        final var match = scoreboard.startMatch(start("Mexico", "Canada"));
+
+        final var missingHome = assertThrows(ScoreboardException.class,
+                () -> scoreboard.updateScore(new UpdateScoreCommand(match.matchId(), null, 2)));
+        final var missingAway = assertThrows(ScoreboardException.class,
+                () -> scoreboard.updateScore(new UpdateScoreCommand(match.matchId(), 1, null)));
+
+        assertEquals(ErrorCodes.INVALID_REQUEST, missingHome.getCode());
+        assertEquals(ErrorCodes.INVALID_REQUEST, missingAway.getCode());
+        assertEquals(List.of(match), scoreboard.getSummary());
+    }
+
+    @Test
+    void scoreboard_rejectsMissingIdsAndBlankTeamNames() {
+        final var scoreboard = Scoreboards.create();
+
+        final var start = assertThrows(ScoreboardException.class,
+                () -> scoreboard.startMatch(new StartMatchCommand(null, "Canada")));
+        final var update = assertThrows(ScoreboardException.class,
+                () -> scoreboard.updateScore(new UpdateScoreCommand(null, 0, 0)));
+        final var finish = assertThrows(ScoreboardException.class,
+                () -> scoreboard.finishMatch(new FinishMatchCommand(null)));
+        final var goals = assertThrows(ScoreboardException.class,
+                () -> scoreboard.getTeamGoals(new GetTeamGoalsQuery(" ")));
+
+        assertEquals(ErrorCodes.INVALID_REQUEST, start.getCode());
+        assertEquals(ErrorCodes.INVALID_REQUEST, update.getCode());
+        assertEquals(ErrorCodes.INVALID_REQUEST, finish.getCode());
+        assertEquals(ErrorCodes.INVALID_REQUEST, goals.getCode());
+    }
+
+    @Test
     void create_returnsIndependentScoreboards() {
         // Given
         final var first = Scoreboards.create();
@@ -216,11 +250,16 @@ class ScoreboardTest {
         // Given
         final var scoreboard = Scoreboards.create();
         final var match = scoreboard.startMatch(start("Mexico", "Canada"));
+        final var matchSecond = scoreboard.startMatch(start("Brazil", "Germany"));
+
         scoreboard.updateScore(update(match.matchId(), 3, 2));
+        scoreboard.updateScore(update(matchSecond.matchId(), 1, 1));
+
 
         // When
         final var mexico = scoreboard.getTeamGoals(new GetTeamGoalsQuery("Mexico"));
         final var canada = scoreboard.getTeamGoals(new GetTeamGoalsQuery("Canada"));
+        final var brazil = scoreboard.getTeamGoals(new GetTeamGoalsQuery("Brazil"));
 
         // Then
         assertAll(

@@ -1,8 +1,10 @@
 package pl.krutikov.scoreboard.application.converter;
 
+import org.springframework.stereotype.Component;
 import pl.krutikov.scoreboard.api.model.MatchView;
 import pl.krutikov.scoreboard.domain.model.ActiveMatch;
 
+@Component
 public final class ActiveMatchToViewConverter implements Converter<ActiveMatch, MatchView> {
 
     @Override

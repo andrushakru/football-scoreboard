@@ -1,0 +1,9 @@
+scoreboard:
+  history-capacity: 200
+  max-score: 50
+
+spring:
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+      fail-on-null-for-primitives: true

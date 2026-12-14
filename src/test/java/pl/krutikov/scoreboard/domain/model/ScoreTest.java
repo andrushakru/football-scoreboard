@@ -1,5 +1,6 @@
 package pl.krutikov.scoreboard.domain.model;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -21,6 +22,13 @@ class ScoreTest {
 
         // Then
         assertEquals(expectedTotal, score.total());
+    }
+
+    @Test
+    void total_handlesMaximumScoresWithoutOverflow() {
+        final var score = new Score(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE);
+
+        assertEquals(4_294_967_294L, score.total());
     }
 
     @ParameterizedTest

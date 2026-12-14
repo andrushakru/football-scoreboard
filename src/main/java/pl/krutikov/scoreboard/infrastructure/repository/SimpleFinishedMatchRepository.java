@@ -1,5 +1,8 @@
 package pl.krutikov.scoreboard.infrastructure.repository;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+import pl.krutikov.scoreboard.config.ScoreboardProperties;
 import pl.krutikov.scoreboard.constants.Constants;
 import pl.krutikov.scoreboard.domain.model.FinishedMatch;
 import pl.krutikov.scoreboard.domain.model.MatchId;
@@ -11,10 +14,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+@Repository
 public final class SimpleFinishedMatchRepository implements FinishedMatchRepository {
 
     private final Map<MatchId, FinishedMatch> matches;
     private final Object lock = new Object();
+
+    @Autowired
+    public SimpleFinishedMatchRepository(ScoreboardProperties properties) {
+        this(properties.historyCapacity());
+    }
 
     public SimpleFinishedMatchRepository() {
         this(Constants.MAX_FINISHED_MATCHES);

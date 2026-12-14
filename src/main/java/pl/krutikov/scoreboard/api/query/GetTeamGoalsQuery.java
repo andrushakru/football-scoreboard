@@ -1,8 +1,8 @@
 package pl.krutikov.scoreboard.api.query;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Builder;
-import lombok.NonNull;
 
 @Builder
-public record GetTeamGoalsQuery(@NonNull String teamName) {
+public record GetTeamGoalsQuery(@NotBlank String teamName) {
 }

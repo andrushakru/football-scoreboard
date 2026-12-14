@@ -1,10 +1,37 @@
 # Live Football World Cup Scoreboard
 
-An in-memory Java 17 library implementing the Sportradar coding exercise. It supports starting matches, updating scores, finishing matches, and retrieving an ordered summary of active matches.
+An in-memory Java 17 scoreboard with a Spring Boot 4.1.2 REST API. It supports starting matches, updating scores, finishing matches, viewing the live summary, looking up a team's current goals, and retrieving finished results.
 
-The project also implements one additional operation: **finished match history**.
+## Run the REST service
 
-## Usage
+Run `mvn spring-boot:run` or build with `mvn clean verify` and run `java -jar target/football-scoreboard-1.0-SNAPSHOT.jar`. The default base URL is `http://localhost:8080`. Send request bodies as `application/json`.
+
+| Method | Path | Request | Success |
+|---|---|---|---|
+| POST | `/api/v1/matches` | `{"homeTeam":"Mexico","awayTeam":"Canada"}` | 200 with the new match and its `matchId` |
+| PUT | `/api/v1/matches/score` | `{"matchId":"<UUID>","homeScore":3,"awayScore":2}` | 200 with the updated match |
+| GET | `/api/v1/matches` | | 200 with the ordered live summary |
+| GET | `/api/v1/teams/goals?teamName=Canada` | Required team name | 200 with `{"teamName":"Canada","goals":2}` |
+| POST | `/api/v1/matches/{matchId}/finish` | | 200 with the final result |
+| GET | `/api/v1/matches/history?limit=10` | Positive limit, defaults to 10 | 200 with newest results first |
+
+Spring injects the same in-memory repositories into both services. All clients share the scoreboard within one application instance. Restarting clears it. The service has no authentication.
+
+Configure limits in [application.yml](src/main/resources/application.yml) and restart the service to apply changes.
+
+```yaml
+scoreboard:
+  history-capacity: 200
+  max-score: 50
+```
+
+`history-capacity` controls how many finished matches are retained. `max-score` is the inclusive goal limit per team. Both must be positive. The standalone Java factory uses its own defaults.
+
+Controller advice returns JSON with `code` and `message` fields. Invalid input returns 400, an unknown match or inactive team returns 404, and a conflicting registration returns 409. A team playing with zero goals returns 200 with `goals` set to 0.
+
+The REST API and `Scoreboards.create()` share validation in the scoreboard facade. Missing required fields and blank team names produce `INVALID_REQUEST`. Negative scores and scores above the configured maximum produce `INVALID_SCORE`.
+
+## Java usage
 
 Create an independent scoreboard with the default history capacity of 200 matches, or specify a custom capacity:
 
@@ -72,7 +99,7 @@ The `GetHistoryQuery` limit controls how many retained matches are returned, ind
 
 - Matches start at 0–0 with a unique UUID.
 - A team cannot play itself or participate in multiple active matches.
-- Scores range from 0 to 50, inclusive. Updates replace the current score.
+- Scores range from 0 to the configured maximum (default 50), inclusive. Updates replace the current score.
 - Finishing removes a match from the active scoreboard, saves its final result, and releases both teams.
 - Team names use an ISO 3166-1-based `Country` catalog, which does not cover every FIFA national team.
 - Business errors from scoreboard operations throw `ScoreboardException` with the appropriate error code. Invalid factory history capacity is a configuration error and throws `IllegalArgumentException`.
@@ -105,6 +132,6 @@ mvn clean verify
 
 The tests cover core behavior, business rules, ordering, repository limits, and concurrent match registration.
 
-The library has no database, Spring dependency, or external runtime infrastructure. All state is kept in memory.
+The Java factory remains available for callers that need independent scoreboards without starting a Spring context.
 
 See `AI.md` for details of AI assistance during development.

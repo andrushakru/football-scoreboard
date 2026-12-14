@@ -1,19 +1,40 @@
 package pl.krutikov.scoreboard.domain.model;
 
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import pl.krutikov.scoreboard.constants.Constants;
 import pl.krutikov.scoreboard.exception.ErrorCodes;
 import pl.krutikov.scoreboard.exception.ScoreboardException;
 
-public record Score(int home, int away) {
+@EqualsAndHashCode
+@ToString
+public final class Score {
 
-    public Score {
-        if (home < 0 || home > Constants.MAX_SCORE || away < 0 || away > Constants.MAX_SCORE) {
-            throw new ScoreboardException(ErrorCodes.INVALID_SCORE, Constants.MAX_SCORE, home, away);
-        }
+    private final int home;
+    private final int away;
+
+    public Score(int home, int away) {
+        this(home, away, Constants.MAX_SCORE);
     }
 
-    public int total() {
-        return home + away;
+    public Score(int home, int away, int maxScore) {
+        if (home < 0 || home > maxScore || away < 0 || away > maxScore) {
+            throw new ScoreboardException(ErrorCodes.INVALID_SCORE, maxScore, home, away);
+        }
+        this.home = home;
+        this.away = away;
+    }
+
+    public int home() {
+        return home;
+    }
+
+    public int away() {
+        return away;
+    }
+
+    public long total() {
+        return (long) home + away;
     }
 
 }

@@ -2,6 +2,7 @@ package pl.krutikov.scoreboard.application.service;
 
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 import pl.krutikov.scoreboard.api.ScoreboardQueries;
 import pl.krutikov.scoreboard.api.model.MatchView;
 import pl.krutikov.scoreboard.api.model.TeamGoalsView;
@@ -23,12 +24,14 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+@Service
 @RequiredArgsConstructor
 public final class ScoreboardQueryService implements ScoreboardQueries {
 
-    private final ActiveMatchToViewConverter activeMatchToViewConverter = new ActiveMatchToViewConverter();
-    private final FinishedMatchToViewConverter finishedMatchToViewConverter = new FinishedMatchToViewConverter();
-    private final GetTeamGoalsQueryToDomainConverter teamGoalsQueryConverter = new GetTeamGoalsQueryToDomainConverter();
+    private final ActiveMatchToViewConverter activeMatchToViewConverter;
+    private final FinishedMatchToViewConverter finishedMatchToViewConverter;
+    private final GetTeamGoalsQueryToDomainConverter teamGoalsQueryConverter;
+    private final TeamGoalsToViewConverter teamGoalsToViewConverter;
 
     private final ActiveMatchRepository activeMatchRepository;
     private final FinishedMatchRepository finishedMatchRepository;
@@ -62,10 +65,8 @@ public final class ScoreboardQueryService implements ScoreboardQueries {
     }
 
     private TeamGoalsView getActiveTeamGoals(Team team) {
-        final var converter = new TeamGoalsToViewConverter(team);
-
         return activeMatchRepository.findByTeam(team)
-                .map(converter::convert)
+                .map(match -> teamGoalsToViewConverter.apply(match, team))
                 .orElseThrow(() -> new ScoreboardException(ErrorCodes.TEAM_NOT_PLAYING, team.name()));
     }
 
@@ -74,7 +75,7 @@ public final class ScoreboardQueryService implements ScoreboardQueries {
     }
 
     private Comparator<ActiveMatch> summaryComparator() {
-        return Comparator.comparingInt((ActiveMatch activeMatch) -> activeMatch.getScore().total())
+        return Comparator.comparingLong((ActiveMatch activeMatch) -> activeMatch.getScore().total())
                 .reversed()
                 .thenComparing(ActiveMatch::getStartedAt, Comparator.reverseOrder());
     }

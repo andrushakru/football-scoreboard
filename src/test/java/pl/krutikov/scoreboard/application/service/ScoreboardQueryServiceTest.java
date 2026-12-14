@@ -1,19 +1,23 @@
 package pl.krutikov.scoreboard.application.service;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pl.krutikov.scoreboard.api.model.MatchView;
 import pl.krutikov.scoreboard.api.query.GetHistoryQuery;
-import pl.krutikov.scoreboard.domain.model.FinishedMatch;
-import pl.krutikov.scoreboard.domain.repository.FinishedMatchRepository;
+import pl.krutikov.scoreboard.application.converter.ActiveMatchToViewConverter;
+import pl.krutikov.scoreboard.application.converter.FinishedMatchToViewConverter;
+import pl.krutikov.scoreboard.application.converter.GetTeamGoalsQueryToDomainConverter;
+import pl.krutikov.scoreboard.application.converter.TeamGoalsToViewConverter;
 import pl.krutikov.scoreboard.domain.model.ActiveMatch;
+import pl.krutikov.scoreboard.domain.model.FinishedMatch;
 import pl.krutikov.scoreboard.domain.model.MatchId;
 import pl.krutikov.scoreboard.domain.model.Score;
 import pl.krutikov.scoreboard.domain.model.Team;
 import pl.krutikov.scoreboard.domain.repository.ActiveMatchRepository;
+import pl.krutikov.scoreboard.domain.repository.FinishedMatchRepository;
 
 import java.time.Instant;
 import java.util.List;
@@ -30,8 +34,20 @@ class ScoreboardQueryServiceTest {
     private ActiveMatchRepository activeMatchRepository;
     @Mock
     private FinishedMatchRepository finishedMatchRepository;
-    @InjectMocks
+
     private ScoreboardQueryService service;
+
+    @BeforeEach
+    void setUp() {
+        service = new ScoreboardQueryService(
+                new ActiveMatchToViewConverter(),
+                new FinishedMatchToViewConverter(),
+                new GetTeamGoalsQueryToDomainConverter(),
+                new TeamGoalsToViewConverter(),
+                activeMatchRepository,
+                finishedMatchRepository
+        );
+    }
 
     @Test
     void getSummary_ordersByTotalScoreThenMostRecentStart() {

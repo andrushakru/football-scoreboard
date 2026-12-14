@@ -1,10 +1,10 @@
 package pl.krutikov.scoreboard.api.command;
 
-import java.util.UUID;
+import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
-import lombok.NonNull;
+
+import java.util.UUID;
 
 @Builder
-public record FinishMatchCommand(@NonNull
-                                 UUID matchId) {
+public record FinishMatchCommand(@NotNull UUID matchId) {
 }

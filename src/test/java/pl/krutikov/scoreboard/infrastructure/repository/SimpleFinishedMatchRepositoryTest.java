@@ -1,9 +1,6 @@
 package pl.krutikov.scoreboard.infrastructure.repository;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.junit.jupiter.MockitoExtension;
 import pl.krutikov.scoreboard.domain.model.ActiveMatch;
 import pl.krutikov.scoreboard.domain.model.FinishedMatch;
 import pl.krutikov.scoreboard.domain.model.MatchId;
@@ -18,15 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-@ExtendWith(MockitoExtension.class)
 class SimpleFinishedMatchRepositoryTest {
-
-    @InjectMocks
-    private SimpleFinishedMatchRepository repository;
 
     @Test
     void add_rejectsDuplicates() {
         // Given
+        final var repository = new SimpleFinishedMatchRepository();
         final var id = new MatchId(UUID.randomUUID());
         final var existing = FinishedMatch.from(new ActiveMatch(id, Team.of("Mexico"), Team.of("Canada")));
         final var duplicate = FinishedMatch.from(new ActiveMatch(id, Team.of("Brazil"), Team.of("France")));

@@ -1,11 +1,9 @@
 package pl.krutikov.scoreboard.api.command;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.Builder;
-import lombok.NonNull;
 
 @Builder
-public record StartMatchCommand(@NonNull
-                                String homeTeam,
-                                @NonNull
-                                String awayTeam) {
+public record StartMatchCommand(@NotBlank String homeTeam,
+                                @NotBlank String awayTeam) {
 }

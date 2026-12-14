@@ -1,5 +1,6 @@
 package pl.krutikov.scoreboard.infrastructure.repository;
 
+import org.springframework.stereotype.Repository;
 import pl.krutikov.scoreboard.domain.model.ActiveMatch;
 import pl.krutikov.scoreboard.exception.ErrorCodes;
 import pl.krutikov.scoreboard.exception.ScoreboardException;
@@ -14,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
+@Repository
 public final class SimpleActiveMatchRepository implements ActiveMatchRepository {
 
     private final Map<MatchId, ActiveMatch> matches = new ConcurrentHashMap<>();
